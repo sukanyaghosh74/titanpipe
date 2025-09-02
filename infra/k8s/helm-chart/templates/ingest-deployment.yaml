@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingest
+spec:
+  replicas: {{ .Values.ingest.replicas }}
+  selector:
+    matchLabels:
+      app: ingest
+  template:
+    metadata:
+      labels:
+        app: ingest
+    spec:
+      containers:
+        - name: ingest
+          image: {{ .Values.ingest.image }}
+          resources:
+            requests:
+              cpu: {{ .Values.ingest.resources.requests.cpu }}
+              memory: {{ .Values.ingest.resources.requests.memory }}
+          ports:
+            - containerPort: 8082

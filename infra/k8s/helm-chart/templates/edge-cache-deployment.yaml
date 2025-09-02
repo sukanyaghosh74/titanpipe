@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-cache-agent
+spec:
+  replicas: {{ .Values.edgeCache.replicas }}
+  selector:
+    matchLabels:
+      app: edge-cache-agent
+  template:
+    metadata:
+      labels:
+        app: edge-cache-agent
+    spec:
+      containers:
+        - name: edge-cache-agent
+          image: {{ .Values.edgeCache.image }}
+          resources:
+            requests:
+              cpu: {{ .Values.edgeCache.resources.requests.cpu }}
+              memory: {{ .Values.edgeCache.resources.requests.memory }}
+          ports:
+            - containerPort: 10080

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+spec:
+  replicas: {{ .Values.catalog.replicas }}
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: catalog
+          image: {{ .Values.catalog.image }}
+          resources:
+            requests:
+              cpu: {{ .Values.catalog.resources.requests.cpu }}
+              memory: {{ .Values.catalog.resources.requests.memory }}
+          ports:
+            - containerPort: 8080

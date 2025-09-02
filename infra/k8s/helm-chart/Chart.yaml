@@ -1,0 +1,4 @@
+apiVersion: v2
+name: titanpipe
+version: 0.1.0
+description: TitanPipe - Scalable Data Pipeline for Petabyte Training

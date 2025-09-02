@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:13
+        ports: [5432:5432]
+        env:
+          POSTGRES_USER: titan
+          POSTGRES_PASSWORD: titan
+          POSTGRES_DB: titan
+      minio:
+        image: minio/minio
+        ports: [9000:9000]
+        env:
+          MINIO_ROOT_USER: minio
+          MINIO_ROOT_PASSWORD: minio123
+        options: --entrypoint ""
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.20'
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler
+          pip install pytest flake8
+          go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+      - name: Lint Go
+        run: |
+          cd services/ingest && golangci-lint run
+          cd ../../services/catalog && golangci-lint run
+      - name: Lint Python
+        run: |
+          cd sdk/python && flake8 titan
+      - name: Build Go
+        run: |
+          make build
+      - name: Test Go
+        run: |
+          make test
+      - name: Test Python
+        run: |
+          cd sdk/python && pytest
+      - name: Docker Compose Smoke Test
+        run: |
+          cd infra && docker-compose up -d --build
+          sleep 30
+          docker-compose ps
+          docker-compose logs
+          docker-compose down

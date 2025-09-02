@@ -1,0 +1,45 @@
+catalog:
+  image: titan-catalog:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+ingest:
+  image: titan-ingest:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+sampler:
+  image: titan-sampler:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 1
+      memory: 2Gi
+
+edgeCache:
+  image: titan-edge-cache-agent:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 500m
+      memory: 2Gi
+
+minio:
+  image: minio/minio:latest
+  resources:
+    requests:
+      cpu: 1
+      memory: 2Gi
+
+postgres:
+  image: postgres:13
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi

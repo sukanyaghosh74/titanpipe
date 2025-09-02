@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sampler
+spec:
+  replicas: {{ .Values.sampler.replicas }}
+  selector:
+    matchLabels:
+      app: sampler
+  template:
+    metadata:
+      labels:
+        app: sampler
+    spec:
+      containers:
+        - name: sampler
+          image: {{ .Values.sampler.image }}
+          resources:
+            requests:
+              cpu: {{ .Values.sampler.resources.requests.cpu }}
+              memory: {{ .Values.sampler.resources.requests.memory }}
+          ports:
+            - containerPort: 9090

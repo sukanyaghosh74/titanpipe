@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data
+    ports:
+      - "9000:9000"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    volumes:
+      - minio-data:/data
+
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: titan
+      POSTGRES_PASSWORD: titan
+      POSTGRES_DB: titan
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+  catalog:
+    build: ../services/catalog
+    depends_on:
+      - postgres
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: titan
+      DB_PASSWORD: titan
+      DB_NAME: titan
+      API_KEY: devkey
+    ports:
+      - "8080:8080"
+
+  ingest:
+    build: ../services/ingest
+    depends_on:
+      - minio
+      - catalog
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: titan-data
+      CATALOG_URL: http://catalog:8080
+    volumes:
+      - ../tools/data-gen:/data-gen
+    command: ["sleep", "infinity"] # Run as a service, use CLI for ingest
+
+  sampler:
+    build: ../services/sampler
+    depends_on:
+      - catalog
+      - minio
+    environment:
+      CATALOG_URL: http://catalog:8080
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: titan-data
+    ports:
+      - "9090:9090"
+
+  edge-cache-agent:
+    build: ../services/edge-cache-agent
+    depends_on:
+      - sampler
+    environment:
+      CACHE_DIR: /var/lib/titan/cache
+      SAMPLER_URL: http://sampler:9090
+    volumes:
+      - edge-cache:/var/lib/titan/cache
+    ports:
+      - "10080:10080"
+    # Optional: comment out to disable in dev
+    # restart: unless-stopped
+
+volumes:
+  minio-data:
+  pg-data:
+  edge-cache:
